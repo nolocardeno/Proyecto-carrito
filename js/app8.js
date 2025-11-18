@@ -20,11 +20,41 @@ function cargarEventListeners () {
     // Vaciar el carrito
     vaciarCarritoBtn.addEventListener('click', () => {
         articulosCarrito = []   // Vaciamos el array
-        limpiarHTML()           // Limpiamos el HTML
+        limpiarHTMLAnimado()           // Limpiamos el HTML
         sincronizarLocalStorage() // 🔹 NUEVO: Vaciar también el Local Storage
+        mostrarToast('Carrito vaciado', 'info');
     })
 }
 
+// Buscador de cursos
+const buscadorInput = document.querySelector('#buscador');
+const formularioBusqueda = document.querySelector('#busqueda');
+const listaCursosContenedor = document.querySelector('#lista-cursos .row');
+
+buscadorInput.addEventListener('input', filtrarCursos);
+formularioBusqueda.addEventListener('submit', function(e) {
+    e.preventDefault();
+    filtrarCursos();
+});
+
+function filtrarCursos() {
+    const texto = buscadorInput.value.trim().toLowerCase();
+    const filas = document.querySelectorAll('#lista-cursos .row');
+    filas.forEach(fila => {
+        let visible = false;
+        const columnas = fila.querySelectorAll('.card');
+        columnas.forEach(card => {
+            const titulo = card.querySelector('h4').textContent.trim().toLowerCase();
+            if (texto === "" || titulo.includes(texto)) {
+                card.parentElement.style.display = '';
+                visible = true;
+            } else {
+                card.parentElement.style.display = 'none';
+            }
+        });
+        fila.style.display = visible ? '' : 'none';
+    });
+}
 
 //  *** Funciones *** 
 
@@ -34,16 +64,22 @@ function añadirCurso(e) {
     if (e.target.classList.contains('agregar-carrito')) {  
         const curso = e.target.parentElement.parentElement 
         leerDatosCurso(curso)
+        mostrarToast('Curso añadido al carrito', 'success');
+        animarBoton(e.target);
     }
  }
 
  // Elimina cursos del carrito
  function eliminarCurso(e) {
     if (e.target.classList.contains('borrar-curso')){
-        const cursoId = e.target.getAttribute('data-id')
-        articulosCarrito = articulosCarrito.filter((curso) => curso.id !== cursoId)
-        carritoHTML(articulosCarrito)
-        sincronizarLocalStorage()
+        const cursoId = e.target.getAttribute('data-id');
+        articulosCarrito = articulosCarrito.filter((curso) => curso.id !== cursoId);
+        limpiarHTMLAnimado();
+        setTimeout(() => {
+            carritoHTML(articulosCarrito);
+            sincronizarLocalStorage();
+            mostrarToast('Curso eliminado del carrito', 'error');
+        }, 400);
     }
  }
 
@@ -76,10 +112,11 @@ function añadirCurso(e) {
 
  // Muestra el carrito de compras en el HTML
  function carritoHTML() {
-    limpiarHTML()
+    limpiarHTMLRapido();
     articulosCarrito.forEach((curso) => {
-        const {imagen, titulo, precio, cantidad, id} = curso
-        const row = document.createElement('tr')
+        const {imagen, titulo, precio, cantidad, id} = curso;
+        const row = document.createElement('tr');
+        row.classList.add('fade-in-row');
         row.innerHTML = `
             <td> 
                 <img src="${curso.imagen}" width="100">
@@ -90,19 +127,30 @@ function añadirCurso(e) {
             <td>
                 <a href="#" class="borrar-curso" data-id="${id}">X</a>
             </td>
-            `
-        contenedorCarrito.appendChild(row)
-    })
-
-    sincronizarLocalStorage() // 🔹 NUEVO: Guardar carrito en Local Storage
+            `;
+        contenedorCarrito.appendChild(row);
+        setTimeout(() => row.classList.remove('fade-in-row'), 600);
+    });
+    sincronizarLocalStorage(); // 🔹 NUEVO: Guardar carrito en Local Storage
  }
 
- // Función para limpiar el HTML (elimina los cursos del tbody)
- function limpiarHTML() {
+ // Limpieza rápida (sin animación)
+ function limpiarHTMLRapido() {
     while (contenedorCarrito.firstChild) {
-        contenedorCarrito.firstChild.remove()
+        contenedorCarrito.firstChild.remove();
     }
- }
+}
+
+// Limpieza animada (solo para vaciar/eliminar)
+function limpiarHTMLAnimado() {
+    const filas = Array.from(contenedorCarrito.children);
+    filas.forEach(fila => fila.classList.add('fade-out-row'));
+    setTimeout(() => {
+        while (contenedorCarrito.firstChild) {
+            contenedorCarrito.firstChild.remove();
+        }
+    }, 400);
+}
 
  function sincronizarLocalStorage() {
     localStorage.setItem('carrito', JSON.stringify(articulosCarrito))
@@ -115,4 +163,22 @@ function cargarCarritoLocalStorage() {
         articulosCarrito = JSON.parse(carritoGuardado)
         carritoHTML()
     }
+}
+
+// Animación visual para botones
+function animarBoton(boton) {
+    boton.classList.add('boton-animado');
+    setTimeout(() => boton.classList.remove('boton-animado'), 400);
+}
+
+// Toast visual para notificaciones
+function mostrarToast(mensaje, tipo) {
+    let toast = document.createElement('div');
+    toast.className = `toast toast-${tipo}`;
+    toast.textContent = mensaje;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.add('toast-hide');
+        setTimeout(() => toast.remove(), 400);
+    }, 1800);
 }

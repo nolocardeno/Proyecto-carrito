@@ -14,13 +14,17 @@ h4 {
     font-size: 16px;
     font-weight: 700;
 }
-header {
+header.header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
     padding: 20px 0 0 0;
-    background: white;
     text-align: center;
 }
 @media (min-width: 750px) {
-    header {
+    header.header {
         text-align: left;
     }
 }
@@ -81,6 +85,8 @@ ul {
 .contenido-hero form #buscador {
     height: 50px;
     margin-bottom: 0;
+    color: #222 !important;
+    background: #fff !important;
 }
 .contenido-hero form .submit-buscador {
     position: absolute;
@@ -177,3 +183,50 @@ display: block;
 margin-bottom: 10px;
 text-decoration: none;
 }
+
+/* Animaciones para filas del carrito */
+.fade-in-row {
+    animation: fadeInRow 0.6s;
+}
+@keyframes fadeInRow {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.fade-out-row {
+    animation: fadeOutRow 0.4s;
+}
+@keyframes fadeOutRow {
+    from { opacity: 1; }
+    to { opacity: 0; transform: translateY(10px); }
+}
+/* Animación para botones */
+.boton-animado {
+    animation: botonAnimado 0.4s;
+    background-color: #00c853 !important;
+    color: #fff !important;
+}
+@keyframes botonAnimado {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+/* Toast visual */
+.toast {
+    position: fixed;
+    left: 50%;
+    top: 30px;
+    transform: translateX(-50%);
+    min-width: 200px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1.6rem;
+    z-index: 9999;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    opacity: 1;
+    transition: opacity 0.4s, top 0.4s;
+}
+.toast-success { background: #00c853; }
+.toast-error { background: #d50000; }
+.toast-info { background: #2962ff; }
+.toast-hide { opacity: 0; top: 0px; }
